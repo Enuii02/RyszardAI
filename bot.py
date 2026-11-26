@@ -28,15 +28,20 @@ DATE_RE = re.compile(rf"\b({MONTHS})[a-z]*\.?\s+(\d{{1,2}})\b", re.I)
 FINAL_RE = re.compile(r"final score:?\s*(\d{1,4})", re.I)
 
 logging.basicConfig(level=logging.INFO)
+logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("maptap-bot")
 
 
 def open_worksheet() -> gspread.Worksheet:
     gc = gspread.service_account(filename=CREDS_FILE)
     sh = gc.open_by_key(SHEET_ID)
-    try:
-        ws = sh.worksheet(WORKSHEET)
-    except gspread.WorksheetNotFound:
+
+    def norm(s: str) -> str:
+        return " ".join(s.split()).casefold()
+
+    log.info("Tabs in sheet: %s", [w.title for w in sh.worksheets()])
+    ws = next((w for w in sh.worksheets() if norm(w.title) == norm(WORKSHEET)), None)
+    if ws is None:
         ws = sh.add_worksheet(title=WORKSHEET, rows=1000, cols=len(HEADER))
     if ws.row_values(1) != HEADER:
         ws.update(range_name="A1", values=[HEADER])
@@ -108,10 +113,13 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         action = await asyncio.to_thread(upsert_row, context.bot_data["ws"], row)
     except Exception:
         log.exception("Sheets write failed")
-        await msg.reply_text("Couldn't write to the sheet, check the bot logs.")
+        await context.bot.send_message(chat_id=msg.chat_id, text="Couldn't write to the sheet, check the bot logs.")
         return
 
-    await msg.reply_text(f"{action} {d:%d %b}: {final} ({' '.join(map(str, rounds))})")
+    await context.bot.send_message(
+    chat_id=msg.chat_id,
+    text=f"{action} {d:%d %b}: {final} ({' '.join(map(str, rounds))})",
+)
 
 
 def main():
