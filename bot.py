@@ -34,16 +34,20 @@ logging.basicConfig(level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("maptap-bot")
 
-# Good morning section -----------------------------------
+# Greetings section -----------------------------------
 
 async def good_morning(context: ContextTypes.DEFAULT_TYPE):
-    await context.bot.send_message(chat_id=int(os.environ["CHAT_ID"]), text="Good night Nitaj! <3")
+    await context.bot.send_message(chat_id=int(os.environ["CHAT_ID"]), text="Good morning Nitaj! <3")
 
+async def good_night(context: ContextTypes.DEFAULT_TYPE):
+    await context.bot.send_message(chat_id=int(os.environ["CHAT_ID"]), text="Good night Nitaj! <3")
 
 async def show_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await context.bot.send_message(chat_id=update.effective_chat.id, text=f"Chat ID: {update.effective_chat.id}")
 
 #-----------------------------------------------------------
+
+
 def open_worksheet() -> gspread.Worksheet:
     gc = gspread.service_account(filename=CREDS_FILE)
     sh = gc.open_by_key(SHEET_ID)
@@ -152,7 +156,9 @@ def main():
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_message))
 
     app.add_handler(CommandHandler("id", show_id))
-    app.job_queue.run_daily(good_morning, time(23, 25, tzinfo=ZoneInfo("Europe/London")))
+
+    app.job_queue.run_daily(good_morning, time(8, 0, tzinfo=ZoneInfo("Europe/London")))
+    app.job_queue.run_daily(good_night, time(22, 0, tzinfo=ZoneInfo("Europe/London")))
 
     log.info("Bot started, waiting for messages...")
     app.run_polling()  # blocks until you press Ctrl+C
