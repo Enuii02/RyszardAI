@@ -1,6 +1,0 @@
-# .gitignore
-.env
-# the venv folder
-venv/
-# googlesheets data
-service_account.json
