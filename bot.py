@@ -326,7 +326,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Confirm to the user, e.g. "Saved 27 Oct: 963 (97 93 100 96 95)"
     await context.bot.send_message(
         chat_id=msg.chat_id,
-        text=f"{action} {d:%d %b}: {final} ({' '.join(map(str, rounds))})",
+        text=f"Data consumed.\n{action} {d:%d %b}: {final} ({' '.join(map(str, rounds))})",
     )
 
 
